@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手机作业登记本</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 12px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.16);
+            --card-opacity: 0.95;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            font-size: 16px;
+            transition: background-image 0.3s ease;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 8px;
+        }
+        
+        .header {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .app-title {
+            color: var(--secondary-color);
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .primary-btn, .secondary-btn, .danger-btn, .info-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            min-height: 40px;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px !important;
+            font-size: 13px !important;
+            min-height: 32px !important;
+        }
+        
+        .btn-xs {
+            padding: 4px 8px !important;
+            font-size: 12px !important;
+            min-height: 28px !important;
+        }
+        
+        .primary-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .secondary-btn {
+            background: var(--light-color);
+            color: var(--dark-color);
+            border: 1px solid #dee2e6;
+        }
+        
+        .danger-btn {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .info-btn {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 12px;
+            flex-direction: column;
+        }
+        
+        @media (min-width: 768px) {
+            .main-content {
+                flex-direction: row;
+            }
+        }
+        
+        .sidebar {
+            flex: 1;
+            min-width: 220px;
+        }
+        
+        .content {
+            flex: 3;
+        }
+        
+        .subject-list {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 12px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 12px;
+        }
+        
+        .subject-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .subject-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .homework-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-md);
+            border-left: 4px solid var(--primary-color);
+            position: relative;
+            opacity: var(--card-opacity);
+        }
+        
+        .subject-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .deadline {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #666;
+            font-size: 13px;
+            margin: 8px 0;
+        }
+        
+        .homework-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            padding: 10px;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            max-width: 600px;
+            margin: 10px auto;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .modal-header {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 16px;
+        }
+        
+        .modal-footer {
+            padding: 16px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .editor-container {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .editor-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .toolbar-btn {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        .editor-area {
+            min-height: 120px;
+            padding: 12px;
+            font-size: 16px;
+            line-height: 1.6;
+            outline: none;
+            overflow-y: auto;
+        }
+        
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .image-preview-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+        
+        .image-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .delete-image-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .deadline-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        
+        .deadline-option {
+            padding: 6px 12px;
+            border: 2px solid #eee;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        .deadline-option.selected {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .settings-section {
+            margin-bottom: 20px;
+        }
+        
+        .settings-title {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: var(--secondary-color);
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .subject-edit-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .background-preview {
+            width: 100%;
+            height: 120px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            margin-top: 8px;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 2.5rem;
+            color: #ddd;
+            margin-bottom: 16px;
+        }
+        
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            padding: 6px;
+            font-size: 14px;
+        }
+        
+        .drag-handle {
+            color: #ccc;
+            cursor: move;
+            padding: 4px;
+            position: absolute;
+            top: 16px;
+            right: 16px;
+        }
+        
+        .homework-card img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        
+        .homework-card .drag-handle-area {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 16px;
+            z-index: 2;
+        }
+        
+        .theme-preset-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .theme-preset {
+            padding: 8px;
+            border-radius: 8px;
+            border: 2px solid #eee;
+            cursor: pointer;
+            text-align: center;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-preset:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .opacity-slider-container {
+            margin-top: 8px;
+        }
+        
+        .opacity-slider {
+            width: 100%;
+            margin: 8px 0;
+        }
+        
+        .opacity-value {
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .color-preview-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        
+        .sync-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+            margin-left: 8px;
+        }
+        
+        .sync-status.synced {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .sync-status.unsynced {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .sync-status.syncing {
+            background: #cce5ff;
+            color: #004085;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="app-title">
+                <div>
+                    <i class="fas fa-book"></i> 作业登记本
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span id="syncStatus" class="sync-status unsynced">未同步</span>
+                    <button class="secondary-btn btn-sm" onclick="showThemeSettingsModal()">
+                        <i class="fas fa-paint-brush"></i>
+                    </button>
+                    <button class="secondary-btn btn-sm" onclick="showDataSettingsModal()">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <button class="primary-btn btn-sm" onclick="showAddHomeworkModal()">
+                    <i class="fas fa-plus"></i> 添加作业
+                </button>
+                <button class="secondary-btn btn-sm" onclick="showAddSubjectModal()">
+                    <i class="fas fa-graduation-cap"></i> 添加学科
+                </button>
+                <button class="info-btn btn-sm" onclick="manualSync()">
+                    <i class="fas fa-sync-alt"></i> 同步
+                </button>
+            </div>
+            
+            <h3 id="currentSubject" style="font-size: 1.1rem;">所有作业</h3>
+        </div>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="subject-list">
+                    <h3 style="font-size: 1.1rem;"><i class="fas fa-th-list"></i> 学科筛选</h3>
+                    <ul id="subjectList" style="list-style: none; margin-top: 12px;"></ul>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div id="homeworkList"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="homeworkModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle" style="font-size: 1.2rem;">添加新作业</h3>
+                <button class="secondary-btn close-btn" onclick="closeModal('homeworkModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="homeworkForm" onsubmit="return false;">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>学科 *</label>
+                        <select id="subjectSelect" class="form-control" required>
+                            <option value="">请选择学科</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>作业标题 *</label>
+                        <input type="text" id="homeworkTitle" class="form-control" 
+                               placeholder="例如：数学课本第25页习题" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>作业内容 *</label>
+                        <div class="editor-container">
+                            <div class="editor-toolbar" id="editorToolbar">
+                                <button type="button" class="toolbar-btn" onclick="formatText('bold')" title="粗体">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="toolbar-btn" onclick="formatText('italic')" title="斜体">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="toolbar-btn" onclick="formatText('underline')" title="下划线">
+                                    <i class="fas fa-underline"></i>
+                                </button>
+                                <select class="toolbar-btn" onchange="setFontSize(this.value)" style="border: 1px solid #ddd; padding: 6px 8px;">
+                                    <option value="">字号</option>
+                                    <option value="12px">小</option>
+                                    <option value="16px">中</option>
+                                    <option value="20px">大</option>
+                                    <option value="24px">超大</option>
+                                </select>
+                                <button type="button" class="toolbar-btn" onclick="clearFormat()" title="清除格式">
+                                    <i class="fas fa-eraser"></i>
+                                </button>
+                            </div>
+                            <div id="homeworkContent" class="editor-area" contenteditable="true" placeholder="请输入作业内容..."></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>添加图片（最多3张）</label>
+                        <input type="file" id="imageUpload" class="form-control" 
+                               accept="image/*" multiple onchange="handleImageUpload(event)">
+                        <div id="imagePreview" class="image-preview"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>截止时间 *</label>
+                        <div id="deadlineOptions" class="deadline-options"></div>
+                        <div style="display: flex; gap: 8px; margin-top: 10px;">
+                            <input type="text" id="newDeadlineInput" class="form-control" placeholder="添加新的截止时间选项">
+                            <button type="button" class="primary-btn btn-xs" onclick="addCustomDeadline()">
+                                <i class="fas fa-plus"></i> 添加
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="secondary-btn btn-sm" onclick="closeModal('homeworkModal')" style="flex: 1;">
+                        取消
+                    </button>
+                    <button type="button" class="primary-btn btn-sm" onclick="saveHomework()" style="flex: 1;">
+                        保存作业
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="subjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="font-size: 1.2rem;">添加新学科</h3>
+                <button class="secondary-btn close-btn" onclick="closeModal('subjectModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="subjectForm" onsubmit="return false;">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>学科名称 *</label>
+                        <input type="text" id="newSubjectName" class="form-control" 
+                               placeholder="例如：物理" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>学科颜色</label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="color" id="subjectColor" value="#3498db" class="form-control" 
+                                   style="width: 50px; height: 40px; padding: 0;">
+                            <div class="color-preview-box" id="subjectColorPreview" 
+                                 style="background: #3498db;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="secondary-btn btn-sm" onclick="closeModal('subjectModal')" style="flex: 1;">
+                        取消
+                    </button>
+                    <button type="button" class="primary-btn btn-sm" onclick="saveSubject()" style="flex: 1;">
+                        添加学科
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="themeSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="font-size: 1.2rem;">主题设置</h3>
+                <button class="secondary-btn close-btn" onclick="closeModal('themeSettingsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h4 class="settings-title"><i class="fas fa-paint-brush"></i> 主题颜色</h4>
+                    <div class="form-group">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <input type="color" id="themeColor" class="form-control" 
+                                   style="width: 50px; height: 40px; padding: 0;"
+                                   onchange="changeThemeColor(this.value)">
+                            <div class="color-preview-box" id="themeColorPreview" 
+                                 style="background: #3498db;"></div>
+                        </div>
+                        
+                        <label>预设主题</label>
+                        <div class="theme-preset-container">
+                            <div class="theme-preset" style="background: #f97dc1; color: white;" onclick="applyTheme('#f97dc1')">橘橙</div>
+                            <div class="theme-preset" style="background: #945833; color: white;" onclick="applyTheme('#945833')">淡咖啡</div>
+                            <div class="theme-preset" style="background: #f1ca17; color: black;" onclick="applyTheme('#f1ca17')">柚黄</div>
+                            <div class="theme-preset" style="background: #2c9678; color: white;" onclick="applyTheme('#2c9678')">青矾绿</div>
+                            <div class="theme-preset" style="background: #2983bb; color: white;" onclick="applyTheme('#2983bb')">潮蓝</div>
+                            <div class="theme-preset" style="background: #1772b4; color: white;" onclick="applyTheme('#1772b4')">群青</div>
+                            <div class="theme-preset" style="background: #f1908c; color: black;" onclick="applyTheme('#f1908c')">榴子红</div>
+                            <div class="theme-preset" style="background: #3498db; color: white;" onclick="applyTheme('#3498db')">默认蓝</div>
+                            <div class="theme-preset" style="background: #2ecc71; color: white;" onclick="applyTheme('#2ecc71')">翠绿</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group opacity-slider-container">
+                        <label>作业卡片透明度: <span id="opacityValue">95%</span></label>
+                        <input type="range" id="cardOpacitySlider" class="opacity-slider" 
+                               min="60" max="100" value="95" oninput="updateCardOpacity(this.value)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>背景图片（自动适应手机屏幕）</label>
+                        <input type="file" id="bgImageUpload" class="form-control" 
+                               accept="image/*" onchange="handleBackgroundImageUpload(event)">
+                        <div id="bgPreview" class="background-preview" style="background-image: none; display: flex; align-items: center; justify-content: center; color: #666;">
+                            背景图片预览
+                        </div>
+                        <button type="button" class="secondary-btn btn-sm" onclick="resetBackground()" 
+                                style="margin-top: 8px;">
+                            <i class="fas fa-times"></i> 清除背景
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn btn-sm" onclick="closeModal('themeSettingsModal')" style="flex: 1;">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="dataSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="font-size: 1.2rem;">数据与同步设置</h3>
+                <button class="secondary-btn close-btn" onclick="closeModal('dataSettingsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h4 class="settings-title"><i class="fas fa-graduation-cap"></i> 学科管理</h4>
+                    <div id="subjectEditList"></div>
+                </div>
+                
+                <div class="settings-section">
+                    <h4 class="settings-title"><i class="fas fa-clock"></i> 截止时间选项</h4>
+                    <div id="deadlineSettings"></div>
+                </div>
+                
+                <div class="settings-section">
+                    <h4 class="settings-title"><i class="fas fa-code-branch"></i> Gitee同步设置</h4>
+                    <div class="form-group">
+                        <label>Gitee仓库地址（如：yourname/yourrepo）</label>
+                        <input type="text" id="giteeRepo" class="form-control" placeholder="username/repository">
+                    </div>
+                    <div class="form-group">
+                        <label>Gitee Access Token（需在Gitee设置中生成）</label>
+                        <input type="password" id="giteeToken" class="form-control" placeholder="gitee_access_token">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
+                        <button class="primary-btn btn-sm" onclick="saveGiteeConfig()">
+                            <i class="fas fa-save"></i> 保存Gitee配置
+                        </button>
+                        <button class="info-btn btn-sm" onclick="testGiteeConnection()">
+                            <i class="fas fa-plug"></i> 测试Gitee连接
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h4 class="settings-title"><i class="fas fa-database"></i> 数据管理</h4>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <button class="primary-btn btn-sm" onclick="exportData()">
+                            <i class="fas fa-download"></i> 导出本地数据
+                        </button>
+                        <label class="secondary-btn btn-sm" style="text-align: center; cursor: pointer;">
+                            <i class="fas fa-upload"></i> 导入本地数据
+                            <input type="file" id="importFile" accept=".json" style="display: none;" 
+                                   onchange="importData(event)">
+                        </label>
+                        <button class="danger-btn btn-sm" onclick="clearLocalData()">
+                            <i class="fas fa-trash"></i> 清除本地数据
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn btn-sm" onclick="closeModal('dataSettingsModal')" style="flex: 1;">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        class HomeworkTracker {
+            constructor() {
+                this.currentHomeworkId = null;
+                this.currentSubject = 'all';
+                this.subjects = [];
+                this.homeworks = [];
+                this.deadlineOptions = [
+                    '早上', '中午', '晚上', '第一节课间', '第二节课间',
+                    '午休', '放学后', '今晚', '明早', '本周内'
+                ];
+                this.presetThemes = [
+                    { name: '橘橙', color: '#f97dc1' },
+                    { name: '淡咖啡', color: '#945833' },
+                    { name: '柚黄', color: '#f1ca17' },
+                    { name: '青矾绿', color: '#2c9678' },
+                    { name: '潮蓝', color: '#2983bb' },
+                    { name: '群青', color: '#1772b4' },
+                    { name: '榴子红', color: '#f1908c' },
+                    { name: '默认蓝', color: '#3498db' },
+                    { name: '翠绿', color: '#2ecc71' }
+                ];
+                
+                this.defaultSubjects = [
+                    { id: 1, name: '语文', color: '#3498db' },
+                    { id: 2, name: '数学', color: '#2ecc71' },
+                    { id: 3, name: '英语', color: '#e74c3c' },
+                    { id: 4, name: '物理', color: '#9b59b6' },
+                    { id: 5, name: '化学', color: '#f39c12' }
+                ];
+                
+                this.sortableInstance = null;
+                this.syncStatus = 'unsynced';
+                this.giteeConfig = {
+                    repo: '',
+                    token: ''
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                this.loadLocalData();
+                this.initEventListeners();
+                this.renderSubjects();
+                this.renderHomeworkList();
+                this.renderDeadlineOptions();
+                this.loadThemeSettings();
+                this.loadGiteeConfig();
+                this.checkSyncStatus();
+                
+                setInterval(() => this.autoSync(), 30000);
+            }
+            
+            loadLocalData() {
+                const subjectsData = localStorage.getItem('homeworkTracker_subjects');
+                this.subjects = subjectsData ? JSON.parse(subjectsData) : this.defaultSubjects;
+                
+                const homeworksData = localStorage.getItem('homeworkTracker_homeworks');
+                this.homeworks = homeworksData ? JSON.parse(homeworksData) : [];
+                
+                const deadlineData = localStorage.getItem('homeworkTracker_deadlineOptions');
+                this.deadlineOptions = deadlineData ? JSON.parse(deadlineData) : this.deadlineOptions;
+                
+                this.renderSubjectSelect();
+            }
+            
+            loadThemeSettings() {
+                const themeSettings = localStorage.getItem('homeworkTracker_themeSettings');
+                if (themeSettings) {
+                    const parsedThemeSettings = JSON.parse(themeSettings);
+                    
+                    if (parsedThemeSettings.themeColor) {
+                        this.applyThemeColor(parsedThemeSettings.themeColor);
+                        document.getElementById('themeColor').value = parsedThemeSettings.themeColor;
+                        document.getElementById('themeColorPreview').style.backgroundColor = parsedThemeSettings.themeColor;
+                    }
+                    
+                    if (parsedThemeSettings.cardOpacity) {
+                        this.updateCardOpacity(parsedThemeSettings.cardOpacity);
+                        document.getElementById('cardOpacitySlider').value = parsedThemeSettings.cardOpacity;
+                        document.getElementById('opacityValue').textContent = `${parsedThemeSettings.cardOpacity}%`;
+                    }
+                    
+                    if (parsedThemeSettings.backgroundImage) {
+                        document.body.style.backgroundImage = `url('${parsedThemeSettings.backgroundImage}')`;
+                        document.getElementById('bgPreview').style.backgroundImage = `url('${parsedThemeSettings.backgroundImage}')`;
+                        document.getElementById('bgPreview').textContent = '';
+                    }
+                }
+            }
+            
+            loadGiteeConfig() {
+                const giteeConfig = localStorage.getItem('homeworkTracker_giteeConfig');
+                if (giteeConfig) {
+                    this.giteeConfig = JSON.parse(giteeConfig);
+                    document.getElementById('giteeRepo').value = this.giteeConfig.repo || '';
+                }
+            }
+            
+            saveLocalData() {
+                localStorage.setItem('homeworkTracker_subjects', JSON.stringify(this.subjects));
+                localStorage.setItem('homeworkTracker_homeworks', JSON.stringify(this.homeworks));
+                localStorage.setItem('homeworkTracker_deadlineOptions', JSON.stringify(this.deadlineOptions));
+            }
+            
+            saveThemeSettings() {
+                const themeSettings = {
+                    themeColor: document.getElementById('themeColor').value,
+                    cardOpacity: document.getElementById('cardOpacitySlider').value,
+                    backgroundImage: document.body.style.backgroundImage.replace('url("', '').replace('")', '')
+                };
+                localStorage.setItem('homeworkTracker_themeSettings', JSON.stringify(themeSettings));
+            }
+            
+            saveGiteeConfig() {
+                this.giteeConfig.repo = document.getElementById('giteeRepo').value.trim();
+                this.giteeConfig.token = document.getElementById('giteeToken').value;
+                localStorage.setItem('homeworkTracker_giteeConfig', JSON.stringify(this.giteeConfig));
+                alert('Gitee配置已保存！');
+                document.getElementById('giteeToken').value = '';
+            }
+            
+            initEventListeners() {
+                document.getElementById('subjectColor').addEventListener('change', (e) => {
+                    document.getElementById('subjectColorPreview').style.backgroundColor = e.target.value;
+                });
+                
+                document.getElementById('themeColor').addEventListener('change', (e) => {
+                    this.applyThemeColor(e.target.value);
+                    this.saveThemeSettings();
+                });
+            }
+            
+            applyThemeColor(color) {
+                document.documentElement.style.setProperty('--primary-color', color);
+                document.getElementById('themeColorPreview').style.backgroundColor = color;
+            }
+            
+            updateCardOpacity(value) {
+                const opacity = value / 100;
+                document.documentElement.style.setProperty('--card-opacity', opacity);
+                document.getElementById('opacityValue').textContent = `${value}%`;
+                this.saveThemeSettings();
+            }
+            
+            async syncToGitee() {
+                if (!this.giteeConfig.repo || !this.giteeConfig.token) {
+                    this.updateSyncStatus('unsynced');
+                    alert('请先配置Gitee仓库信息！');
+                    return;
+                }
+                
+                this.updateSyncStatus('syncing');
+                
+                try {
+                    const syncData = {
+                        subjects: this.subjects,
+                        homeworks: this.homeworks,
+                        deadlineOptions: this.deadlineOptions,
+                        lastSync: new Date().toISOString()
+                    };
+                    
+                    const dataStr = JSON.stringify(syncData, null, 2);
+                    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                    
+                    const formData = new FormData();
+                    formData.append('file', dataBlob, 'homework_data.json');
+                    formData.append('message', 'Sync homework data ' + new Date().toISOString());
+                    formData.append('branch', 'master');
+                    
+                    const response = await fetch(`https://gitee.com/api/v5/repos/${this.giteeConfig.repo}/contents/homework_data.json`, {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': `token ${this.giteeConfig.token}`
+                        },
+                        body: formData
+                    });
+                    
+                    if (response.ok) {
+                        this.updateSyncStatus('synced');
+                        localStorage.setItem('homeworkTracker_lastSync', new Date().toISOString());
+                    } else {
+                        this.updateSyncStatus('unsynced');
+                        throw new Error('同步失败');
+                    }
+                } catch (error) {
+                    this.updateSyncStatus('unsynced');
+                    console.error('同步失败:', error);
+                    alert('同步失败，请检查网络连接和Gitee配置！');
+                }
+            }
+            
+            async syncFromGitee() {
+                if (!this.giteeConfig.repo || !this.giteeConfig.token) {
+                    return;
+                }
+                
+                this.updateSyncStatus('syncing');
+                
+                try {
+                    const response = await fetch(`https://gitee.com/api/v5/repos/${this.giteeConfig.repo}/contents/homework_data.json`, {
+                        headers: {
+                            'Authorization': `token ${this.giteeConfig.token}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        const content = atob(data.content);
+                        const syncData = JSON.parse(content);
+                        
+                        this.subjects = syncData.subjects || this.subjects;
+                        this.homeworks = syncData.homeworks || this.homeworks;
+                        this.deadlineOptions = syncData.deadlineOptions || this.deadlineOptions;
+                        
+                        this.saveLocalData();
+                        this.renderSubjects();
+                        this.renderHomeworkList();
+                        this.renderDeadlineOptions();
+                        this.renderSubjectSelect();
+                        
+                        this.updateSyncStatus('synced');
+                        localStorage.setItem('homeworkTracker_lastSync', new Date().toISOString());
+                        
+                        alert('从Gitee同步成功！');
+                    } else {
+                        this.updateSyncStatus('unsynced');
+                    }
+                } catch (error) {
+                    this.updateSyncStatus('unsynced');
+                    console.error('从Gitee同步失败:', error);
+                }
+            }
+            
+            updateSyncStatus(status) {
+                this.syncStatus = status;
+                const syncStatusElement = document.getElementById('syncStatus');
+                
+                syncStatusElement.textContent = status === 'synced' ? '已同步' : 
+                                              status === 'syncing' ? '同步中' : '未同步';
+                syncStatusElement.className = 'sync-status ' + status;
+            }
+            
+            checkSyncStatus() {
+                const lastSync = localStorage.getItem('homeworkTracker_lastSync');
+                if (lastSync) {
+                    const lastSyncTime = new Date(lastSync);
+                    const now = new Date();
+                    const diff = now - lastSyncTime;
+                    const diffMinutes = Math.floor(diff / 1000 / 60);
+                    
+                    if (diffMinutes < 5) {
+                        this.updateSyncStatus('synced');
+                    } else {
+                        this.updateSyncStatus('unsynced');
+                    }
+                } else {
+                    this.updateSyncStatus('unsynced');
+                }
+            }
+            
+            async autoSync() {
+                if (this.syncStatus === 'unsynced' && this.giteeConfig.repo && this.giteeConfig.token) {
+                    await this.syncToGitee();
+                }
+            }
+            
+            async testGiteeConnection() {
+                if (!this.giteeConfig.repo || !document.getElementById('giteeToken').value) {
+                    alert('请先填写Gitee仓库和Token信息！');
+                    return;
+                }
+                
+                const tempToken = document.getElementById('giteeToken').value;
+                
+                try {
+                    const response = await fetch(`https://gitee.com/api/v5/repos/${this.giteeConfig.repo}`, {
+                        headers: {
+                            'Authorization': `token ${tempToken}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        alert('Gitee连接测试成功！');
+                    } else {
+                        alert('Gitee连接测试失败，请检查仓库和Token信息！');
+                    }
+                } catch (error) {
+                    console.error('连接测试失败:', error);
+                    alert('Gitee连接测试失败，请检查网络连接！');
+                }
+            }
+            
+            renderSubjects() {
+                const subjectList = document.getElementById('subjectList');
+                subjectList.innerHTML = '';
+                
+                const allItem = document.createElement('li');
+                allItem.className = `subject-item ${this.currentSubject === 'all' ? 'active' : ''}`;
+                allItem.innerHTML = '<i class="fas fa-list"></i> 所有作业';
+                allItem.onclick = () => this.filterBySubject('all');
+                subjectList.appendChild(allItem);
+                
+                this.subjects.forEach(subject => {
+                    const subjectItem = document.createElement('li');
+                    subjectItem.className = `subject-item ${this.currentSubject === subject.id ? 'active' : ''}`;
+                    subjectItem.innerHTML = `
+                        <i class="fas fa-book" style="color: ${subject.color}"></i> ${subject.name}
+                    `;
+                    subjectItem.onclick = () => this.filterBySubject(subject.id);
+                    subjectList.appendChild(subjectItem);
+                });
+            }
+            
+            renderSubjectSelect() {
+                const subjectSelect = document.getElementById('subjectSelect');
+                subjectSelect.innerHTML = '<option value="">请选择学科</option>';
+                
+                this.subjects.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject.id;
+                    option.textContent = subject.name;
+                    subjectSelect.appendChild(option);
+                });
+            }
+            
+            renderHomeworkList() {
+                const homeworkList = document.getElementById('homeworkList');
+                const currentSubjectEl = document.getElementById('currentSubject');
+                
+                let filteredHomeworks = this.homeworks;
+                if (this.currentSubject !== 'all') {
+                    filteredHomeworks = this.homeworks.filter(hw => hw.subjectId === this.currentSubject);
+                    const subject = this.subjects.find(s => s.id === this.currentSubject);
+                    currentSubjectEl.textContent = subject ? `${subject.name} 作业` : '所有作业';
+                } else {
+                    currentSubjectEl.textContent = '所有作业';
+                }
+                
+                filteredHomeworks.sort((a, b) => {
+                    const subjectA = this.subjects.find(s => s.id === a.subjectId);
+                    const subjectB = this.subjects.find(s => s.id === b.subjectId);
+                    return (subjectA?.name || '').localeCompare(subjectB?.name || '');
+                });
+                
+                if (filteredHomeworks.length === 0) {
+                    homeworkList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h3>暂无作业</h3>
+                            <p>点击"添加作业"按钮开始记录作业</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                homeworkList.innerHTML = '';
+                filteredHomeworks.forEach(homework => {
+                    const subject = this.subjects.find(s => s.id === homework.subjectId);
+                    const homeworkCard = this.createHomeworkCard(homework, subject);
+                    homeworkList.appendChild(homeworkCard);
+                });
+                
+                this.initSortable();
+            }
+            
+            createHomeworkCard(homework, subject) {
+                const card = document.createElement('div');
+                card.className = 'homework-card';
+                card.dataset.id = homework.id;
+                
+                const subjectColor = subject ? subject.color : '#3498db';
+                
+                card.innerHTML = `
+                    <div class="drag-handle-area">
+                        <div class="drag-handle">
+                            <i class="fas fa-arrows-alt"></i>
+                        </div>
+                    </div>
+                    <div class="homework-header">
+                        <div>
+                            <span class="subject-badge" style="background-color: ${subjectColor}; color: white;">
+                                ${subject ? subject.name : '未知学科'}
+                            </span>
+                            <h3 style="margin-top: 5px; font-size: 1.1rem; margin-right: 40px;">${this.escapeHtml(homework.title)}</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="homework-content">
+                        ${homework.content}
+                        ${homework.images && homework.images.length > 0 ? 
+                          homework.images.map(img => `
+                            <div style="margin: 10px 0;">
+                                <img src="${img}" style="max-width: 100%; border-radius: 8px;">
+                            </div>
+                          `).join('') : ''}
+                    </div>
+                    
+                    <div class="deadline">
+                        <i class="fas fa-clock"></i>
+                        <span>截止时间: ${this.escapeHtml(homework.deadline)}</span>
+                    </div>
+                    
+                    <div class="homework-actions">
+                        <button class="secondary-btn btn-sm" onclick="homeworkTracker.editHomework('${homework.id}')">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                        <button class="danger-btn btn-sm" onclick="homeworkTracker.deleteHomework('${homework.id}')">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                `;
+                
+                return card;
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            filterBySubject(subjectId) {
+                this.currentSubject = subjectId;
+                
+                document.querySelectorAll('.subject-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.target.classList.add('active');
+                
+                this.renderHomeworkList();
+            }
+            
+            initSortable() {
+                if (this.sortableInstance) {
+                    this.sortableInstance.destroy();
+                }
+                
+                const homeworkList = document.getElementById('homeworkList');
+                if (homeworkList) {
+                    this.sortableInstance = new Sortable(homeworkList, {
+                        animation: 150,
+                        ghostClass: 'sortable-ghost',
+                        handle: '.drag-handle-area',
+                        filter: '.empty-state',
+                        preventOnFilter: false,
+                        onEnd: () => {}
+                    });
+                }
+            }
+            
+            renderDeadlineOptions() {
+                const deadlineOptions = document.getElementById('deadlineOptions');
+                deadlineOptions.innerHTML = '';
+                
+                this.deadlineOptions.forEach(option => {
+                    const div = document.createElement('div');
+                    div.className = 'deadline-option';
+                    div.dataset.value = option;
+                    div.textContent = option;
+                    div.onclick = (e) => this.selectDeadlineOption(e.target);
+                    deadlineOptions.appendChild(div);
+                });
+            }
+            
+            selectDeadlineOption(element) {
+                document.querySelectorAll('.deadline-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                element.classList.add('selected');
+            }
+            
+            addHomework() {
+                this.currentHomeworkId = null;
+                document.getElementById('modalTitle').textContent = '添加新作业';
+                document.getElementById('homeworkForm').reset();
+                document.getElementById('homeworkContent').innerHTML = '';
+                document.getElementById('imagePreview').innerHTML = '';
+                this.showModal('homeworkModal');
+            }
+            
+            editHomework(id) {
+                const homework = this.homeworks.find(hw => hw.id === id);
+                if (!homework) return;
+                
+                this.currentHomeworkId = id;
+                document.getElementById('modalTitle').textContent = '编辑作业';
+                
+                document.getElementById('subjectSelect').value = homework.subjectId;
+                document.getElementById('homeworkTitle').value = homework.title;
+                document.getElementById('homeworkContent').innerHTML = homework.content;
+                
+                const imagePreview = document.getElementById('imagePreview');
+                imagePreview.innerHTML = '';
+                if (homework.images && homework.images.length > 0) {
+                    homework.images.forEach(img => {
+                        const imgDiv = document.createElement('div');
+                        imgDiv.className = 'image-preview-item';
+                        imgDiv.innerHTML = `
+                            <img src="${img}">
+                            <button class="delete-image-btn" onclick="this.parentElement.remove()">×</button>
+                        `;
+                        imagePreview.appendChild(imgDiv);
+                    });
+                }
+                
+                document.querySelectorAll('.deadline-option').forEach(option => {
+                    option.classList.remove('selected');
+                    if (option.dataset.value === homework.deadline) {
+                        option.classList.add('selected');
+                    }
+                });
+                
+                this.showModal('homeworkModal');
+            }
+            
+            async saveHomework() {
+                const title = document.getElementById('homeworkTitle').value.trim();
+                const content = document.getElementById('homeworkContent').innerHTML.trim();
+                const subjectId = parseInt(document.getElementById('subjectSelect').value);
+                const selectedDeadline = document.querySelector('.deadline-option.selected');
+                
+                if (!title) {
+                    alert('请填写作业标题！');
+                    return;
+                }
+                
+                if (!content) {
+                    alert('请填写作业内容！');
+                    return;
+                }
+                
+                if (!subjectId) {
+                    alert('请选择学科！');
+                    return;
+                }
+                
+                if (!selectedDeadline) {
+                    alert('请选择截止时间！');
+                    return;
+                }
+                
+                const deadline = selectedDeadline.dataset.value;
+                const images = [];
+                document.querySelectorAll('#imagePreview img').forEach(img => {
+                    images.push(img.src);
+                });
+                
+                const homework = {
+                    id: this.currentHomeworkId || Date.now().toString(),
+                    title,
+                    content,
+                    subjectId,
+                    deadline,
+                    images,
+                    createdAt: this.currentHomeworkId ? undefined : new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                if (this.currentHomeworkId) {
+                    const index = this.homeworks.findIndex(hw => hw.id === this.currentHomeworkId);
+                    if (index !== -1) {
+                        homework.createdAt = this.homeworks[index].createdAt;
+                        this.homeworks[index] = homework;
+                    }
+                } else {
+                    this.homeworks.push(homework);
+                }
+                
+                this.saveLocalData();
+                this.renderHomeworkList();
+                this.closeModal('homeworkModal');
+                
+                this.updateSyncStatus('unsynced');
+                await this.syncToGitee();
+            }
+            
+            async deleteHomework(id) {
+                if (confirm('确定要删除这个作业吗？')) {
+                    this.homeworks = this.homeworks.filter(hw => hw.id !== id);
+                    this.saveLocalData();
+                    this.renderHomeworkList();
+                    
+                    this.updateSyncStatus('unsynced');
+                    await this.syncToGitee();
+                }
+            }
+            
+            addSubject() {
+                document.getElementById('subjectForm').reset();
+                document.getElementById('subjectColorPreview').style.backgroundColor = '#3498db';
+                this.showModal('subjectModal');
+            }
+            
+            async saveSubject() {
+                const name = document.getElementById('newSubjectName').value.trim();
+                const color = document.getElementById('subjectColor').value;
+                
+                if (!name) {
+                    alert('请输入学科名称！');
+                    return;
+                }
+                
+                const newSubject = {
+                    id: Date.now(),
+                    name,
+                    color
+                };
+                
+                this.subjects.push(newSubject);
+                this.saveLocalData();
+                this.renderSubjects();
+                this.renderSubjectSelect();
+                this.closeModal('subjectModal');
+                
+                this.updateSyncStatus('unsynced');
+                await this.syncToGitee();
+            }
+            
+            async deleteSubject(id) {
+                if (confirm('删除学科将同时删除该学科下的所有作业，确定要删除吗？')) {
+                    this.subjects = this.subjects.filter(s => s.id !== id);
+                    this.homeworks = this.homeworks.filter(hw => hw.subjectId !== id);
+                    this.saveLocalData();
+                    this.renderSubjects();
+                    this.renderHomeworkList();
+                    this.renderSubjectEditList();
+                    
+                    this.updateSyncStatus('unsynced');
+                    await this.syncToGitee();
+                }
+            }
+            
+            updateSubjectName(id, newName) {
+                const subject = this.subjects.find(s => s.id === id);
+                if (subject) {
+                    subject.name = newName.trim();
+                    this.saveLocalData();
+                    this.renderSubjects();
+                    this.renderSubjectSelect();
+                    this.renderHomeworkList();
+                }
+            }
+            
+            updateSubjectColor(id, newColor) {
+                const subject = this.subjects.find(s => s.id === id);
+                if (subject) {
+                    subject.color = newColor;
+                    this.saveLocalData();
+                    this.renderSubjects();
+                    this.renderHomeworkList();
+                }
+            }
+            
+            renderSubjectEditList() {
+                const subjectEditList = document.getElementById('subjectEditList');
+                subjectEditList.innerHTML = '';
+                
+                this.subjects.forEach(subject => {
+                    const div = document.createElement('div');
+                    div.className = 'subject-edit-item';
+                    div.innerHTML = `
+                        <input type="text" value="${subject.name}" onchange="homeworkTracker.updateSubjectName(${subject.id}, this.value)" 
+                               style="flex: 1; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                        <input type="color" value="${subject.color}" onchange="homeworkTracker.updateSubjectColor(${subject.id}, this.value)" 
+                               style="width: 30px; height: 30px; padding: 0;">
+                        <button class="danger-btn btn-xs" onclick="homeworkTracker.deleteSubject(${subject.id})" style="padding: 4px 8px;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                    subjectEditList.appendChild(div);
+                });
+            }
+            
+            renderDeadlineSettings() {
+                const deadlineSettings = document.getElementById('deadlineSettings');
+                deadlineSettings.innerHTML = '';
+                
+                this.deadlineOptions.forEach((option, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'subject-edit-item';
+                    div.innerHTML = `
+                        <input type="text" value="${option}" onchange="homeworkTracker.updateDeadlineOption(${index}, this.value)" 
+                               style="flex: 1; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                        <button class="danger-btn btn-xs" onclick="homeworkTracker.removeDeadlineOption(${index})" style="padding: 4px 8px;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                    deadlineSettings.appendChild(div);
+                });
+                
+                const addDiv = document.createElement('div');
+                addDiv.className = 'subject-edit-item';
+                addDiv.innerHTML = `
+                    <input type="text" id="newDeadlineOption" placeholder="新的截止时间选项" 
+                           style="flex: 1; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                    <button class="primary-btn btn-xs" onclick="homeworkTracker.addNewDeadlineOption()" style="padding: 4px 8px;">
+                        <i class="fas fa-plus"></i> 添加
+                    </button>
+                `;
+                deadlineSettings.appendChild(addDiv);
+            }
+            
+            updateDeadlineOption(index, newValue) {
+                if (newValue.trim()) {
+                    this.deadlineOptions[index] = newValue.trim();
+                    this.saveLocalData();
+                    this.renderDeadlineOptions();
+                }
+            }
+            
+            removeDeadlineOption(index) {
+                this.deadlineOptions.splice(index, 1);
+                this.saveLocalData();
+                this.renderDeadlineOptions();
+                this.renderDeadlineSettings();
+            }
+            
+            addNewDeadlineOption() {
+                const input = document.getElementById('newDeadlineOption');
+                const newOption = input.value.trim();
+                if (newOption) {
+                    this.deadlineOptions.push(newOption);
+                    this.saveLocalData();
+                    this.renderDeadlineOptions();
+                    this.renderDeadlineSettings();
+                    input.value = '';
+                }
+            }
+            
+            addCustomDeadline() {
+                const input = document.getElementById('newDeadlineInput');
+                const newOption = input.value.trim();
+                
+                if (!newOption) {
+                    alert('请输入截止时间选项！');
+                    return;
+                }
+                
+                if (this.deadlineOptions.includes(newOption)) {
+                    alert('该选项已存在！');
+                    return;
+                }
+                
+                this.deadlineOptions.push(newOption);
+                this.saveLocalData();
+                this.renderDeadlineOptions();
+                input.value = '';
+                
+                const newOptionElement = document.querySelector(`.deadline-option[data-value="${newOption}"]`);
+                if (newOptionElement) {
+                    this.selectDeadlineOption(newOptionElement);
+                }
+            }
+            
+            handleImageUpload(event) {
+                const files = event.target.files;
+                const preview = document.getElementById('imagePreview');
+                const maxFiles = 3;
+                
+                if (files.length > maxFiles) {
+                    alert(`最多只能上传${maxFiles}张图片！`);
+                    event.target.value = '';
+                    return;
+                }
+                
+                for (let i = 0; i < Math.min(files.length, maxFiles); i++) {
+                    const file = files[i];
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        const imgDiv = document.createElement('div');
+                        imgDiv.className = 'image-preview-item';
+                        imgDiv.innerHTML = `
+                            <img src="${e.target.result}">
+                            <button class="delete-image-btn" onclick="this.parentElement.remove()">×</button>
+                        `;
+                        preview.appendChild(imgDiv);
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            }
+            
+            handleBackgroundImageUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const imgData = e.target.result;
+                    document.body.style.backgroundImage = `url('${imgData}')`;
+                    document.body.style.backgroundSize = 'cover';
+                    document.body.style.backgroundPosition = 'center';
+                    document.body.style.backgroundRepeat = 'no-repeat';
+                    document.body.style.backgroundAttachment = 'fixed';
+                    
+                    document.getElementById('bgPreview').style.backgroundImage = `url('${imgData}')`;
+                    document.getElementById('bgPreview').textContent = '';
+                    
+                    this.saveThemeSettings();
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            resetBackground() {
+                document.body.style.backgroundImage = '';
+                document.getElementById('bgPreview').style.backgroundImage = '';
+                document.getElementById('bgPreview').textContent = '背景图片预览';
+                this.saveThemeSettings();
+            }
+            
+            exportData() {
+                const data = {
+                    subjects: this.subjects,
+                    homeworks: this.homeworks,
+                    deadlineOptions: this.deadlineOptions
+                };
+                
+                const dataStr = JSON.stringify(data, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `homework_backup_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                alert('数据导出成功！');
+            }
+            
+            importData(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        
+                        if (data.subjects) {
+                            this.subjects = data.subjects;
+                        }
+                        
+                        if (data.homeworks) {
+                            this.homeworks = data.homeworks;
+                        }
+                        
+                        if (data.deadlineOptions) {
+                            this.deadlineOptions = data.deadlineOptions;
+                        }
+                        
+                        this.saveLocalData();
+                        this.renderSubjects();
+                        this.renderSubjectSelect();
+                        this.renderHomeworkList();
+                        this.renderDeadlineOptions();
+                        
+                        alert('数据导入成功！');
+                    } catch (error) {
+                        alert('导入数据失败，文件格式不正确！');
+                        console.error(error);
+                    }
+                };
+                reader.readAsText(file);
+            }
+            
+            clearLocalData() {
+                if (confirm('确定要清除本地数据吗？此操作不会影响Gitee上的数据。')) {
+                    localStorage.removeItem('homeworkTracker_subjects');
+                    localStorage.removeItem('homeworkTracker_homeworks');
+                    localStorage.removeItem('homeworkTracker_deadlineOptions');
+                    
+                    this.subjects = [...this.defaultSubjects];
+                    this.homeworks = [];
+                    this.deadlineOptions = [
+                        '早上', '中午', '晚上', '第一节课间', '第二节课间',
+                        '午休', '放学后', '今晚', '明早', '本周内'
+                    ];
+                    
+                    this.saveLocalData();
+                    this.renderSubjects();
+                    this.renderSubjectSelect();
+                    this.renderHomeworkList();
+                    this.renderDeadlineOptions();
+                    
+                    alert('本地数据已清除！');
+                }
+            }
+            
+            showModal(modalId) {
+                if (modalId === 'dataSettingsModal') {
+                    this.renderSubjectEditList();
+                    this.renderDeadlineSettings();
+                }
+                document.getElementById(modalId).style.display = 'block';
+            }
+            
+            closeModal(modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+        }
+        
+        function formatText(command) {
+            const editor = document.getElementById('homeworkContent');
+            document.execCommand(command, false, null);
+            editor.focus();
+        }
+        
+        function setFontSize(size) {
+            if (!size) return;
+            const editor = document.getElementById('homeworkContent');
+            document.execCommand('fontSize', false, '7');
+            
+            const fontElements = editor.getElementsByTagName('font');
+            for (let i = 0; i < fontElements.length; i++) {
+                if (fontElements[i].getAttribute('size') === '7') {
+                    fontElements[i].removeAttribute('size');
+                    fontElements[i].style.fontSize = size;
+                }
+            }
+            editor.focus();
+        }
+        
+        function clearFormat() {
+            const editor = document.getElementById('homeworkContent');
+            document.execCommand('removeFormat', false, null);
+            editor.focus();
+        }
+        
+        function showAddHomeworkModal() {
+            homeworkTracker.addHomework();
+        }
+        
+        function showAddSubjectModal() {
+            homeworkTracker.addSubject();
+        }
+        
+        function showThemeSettingsModal() {
+            homeworkTracker.showModal('themeSettingsModal');
+        }
+        
+        function showDataSettingsModal() {
+            homeworkTracker.showModal('dataSettingsModal');
+        }
+        
+        function closeModal(modalId) {
+            homeworkTracker.closeModal(modalId);
+        }
+        
+        function saveHomework() {
+            homeworkTracker.saveHomework();
+        }
+        
+        function saveSubject() {
+            homeworkTracker.saveSubject();
+        }
+        
+        function addCustomDeadline() {
+            homeworkTracker.addCustomDeadline();
+        }
+        
+        function applyTheme(color) {
+            homeworkTracker.applyThemeColor(color);
+            document.getElementById('themeColor').value = color;
+            document.getElementById('themeColorPreview').style.backgroundColor = color;
+            homeworkTracker.saveThemeSettings();
+        }
+        
+        function changeThemeColor(color) {
+            homeworkTracker.applyThemeColor(color);
+            homeworkTracker.saveThemeSettings();
+        }
+        
+        function updateCardOpacity(value) {
+            homeworkTracker.updateCardOpacity(value);
+        }
+        
+        function handleImageUpload(event) {
+            homeworkTracker.handleImageUpload(event);
+        }
+        
+        function handleBackgroundImageUpload(event) {
+            homeworkTracker.handleBackgroundImageUpload(event);
+        }
+        
+        function resetBackground() {
+            homeworkTracker.resetBackground();
+        }
+        
+        function manualSync() {
+            homeworkTracker.syncToGitee();
+        }
+        
+        function saveGiteeConfig() {
+            homeworkTracker.saveGiteeConfig();
+        }
+        
+        function testGiteeConnection() {
+            homeworkTracker.testGiteeConnection();
+        }
+        
+        function exportData() {
+            homeworkTracker.exportData();
+        }
+        
+        function importData(event) {
+            homeworkTracker.importData(event);
+        }
+        
+        function clearLocalData() {
+            homeworkTracker.clearLocalData();
+        }
+        
+        let homeworkTracker = new HomeworkTracker();
+        window.homeworkTracker = homeworkTracker;
+        
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

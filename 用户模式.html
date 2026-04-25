@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手机作业登记本</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.3.0/build/global/luxon.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 12px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.16);
+            --card-opacity: 0.9; /* 默认透明度90% */
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            font-size: 16px;
+            transition: background-image 0.3s ease;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 8px;
+        }
+        
+        .header {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .app-title {
+            color: var(--secondary-color);
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-mode-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: var(--success-color);
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .primary-btn, .secondary-btn, .danger-btn, .info-btn, .warning-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            min-height: 40px;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px !important;
+            font-size: 13px !important;
+            min-height: 32px !important;
+        }
+        
+        .btn-xs {
+            padding: 4px 8px !important;
+            font-size: 12px !important;
+            min-height: 28px !important;
+        }
+        
+        .primary-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .secondary-btn {
+            background: var(--light-color);
+            color: var(--dark-color);
+            border: 1px solid #dee2e6;
+        }
+        
+        .danger-btn {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .info-btn {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .warning-btn {
+            background: var(--warning-color);
+            color: white;
+        }
+        
+        .subject-filter-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 8px;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .subject-filter-toggle i {
+            transition: transform 0.3s ease;
+        }
+        
+        .subject-filter-toggle.collapsed i {
+            transform: rotate(-90deg);
+        }
+        
+        .subject-list {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 12px;
+            box-shadow: var(--shadow-md);
+            display: none; /* 默认隐藏 */
+        }
+        
+        .subject-list.expanded {
+            display: block;
+        }
+        
+        .subject-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .subject-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .homework-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-md);
+            border-left: 4px solid var(--primary-color);
+            position: relative;
+            opacity: var(--card-opacity);
+        }
+        
+        .homework-card.overdue {
+            border-left-color: var(--danger-color);
+        }
+        
+        .homework-card.urgent {
+            border-left-color: var(--warning-color);
+        }
+        
+        .subject-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .deadline {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #666;
+            font-size: 13px;
+            margin: 8px 0;
+        }
+        
+        .deadline.overdue {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+        
+        .deadline.urgent {
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+        
+        .time-remaining {
+            font-size: 12px;
+            color: #999;
+            margin-left: 8px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            padding: 10px;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            max-width: 600px;
+            margin: 10px auto;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .modal-header {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 16px;
+        }
+        
+        .modal-footer {
+            padding: 16px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 2.5rem;
+            color: #ddd;
+            margin-bottom: 16px;
+        }
+        
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            padding: 6px;
+            font-size: 14px;
+        }
+        
+        .homework-card img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        
+        .settings-section {
+            margin-bottom: 20px;
+        }
+        
+        .settings-title {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: var(--secondary-color);
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .background-preview {
+            width: 100%;
+            height: 120px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            margin-top: 8px;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .theme-preset-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .theme-preset {
+            padding: 8px;
+            border-radius: 8px;
+            border: 2px solid #eee;
+            cursor: pointer;
+            text-align: center;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-preset:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .opacity-slider-container {
+            margin-top: 8px;
+        }
+        
+        .opacity-slider {
+            width: 100%;
+            margin: 8px 0;
+        }
+        
+        .opacity-value {
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .color-preview-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        
+        .homework-content {
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+        
+        .homework-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="app-title">
+                <div>
+                    <i class="fas fa-book"></i> 作业登记本
+                    <span class="user-mode-badge">用户模式</span>
+                </div>
+                <button class="secondary-btn btn-sm" onclick="showThemeSettingsModal()" title="主题设置">
+                    <i class="fas fa-paint-brush"></i>
+                </button>
+            </div>
+            
+            <h3 id="currentSubject" style="font-size: 1.1rem; margin-top: 8px;">所有作业</h3>
+        </div>
+        
+        <div class="subject-filter-toggle" onclick="toggleSubjectFilter()" id="subjectFilterToggle">
+            <i class="fas fa-chevron-down"></i>
+            <span>学科筛选</span>
+        </div>
+        
+        <div class="subject-list" id="subjectListContainer">
+            <h3 style="font-size: 1.1rem;"><i class="fas fa-th-list"></i> 学科筛选</h3>
+            <ul id="subjectList" style="list-style: none; margin-top: 12px;"></ul>
+        </div>
+        
+        <div id="homeworkList"></div>
+    </div>
+    
+    <div id="themeSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="font-size: 1.2rem;">主题设置</h3>
+                <button class="secondary-btn close-btn" onclick="closeModal('themeSettingsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h4 class="settings-title"><i class="fas fa-paint-brush"></i> 主题颜色</h4>
+                    <div class="form-group">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <input type="color" id="themeColor" class="form-control" 
+                                   style="width: 50px; height: 40px; padding: 0;"
+                                   onchange="changeThemeColor(this.value)">
+                            <div class="color-preview-box" id="themeColorPreview" 
+                                 style="background: #3498db;"></div>
+                        </div>
+                        
+                        <label>预设主题</label>
+                        <div class="theme-preset-container">
+                            <div class="theme-preset" style="background: #f97dc1; color: white;" onclick="applyTheme('#f97dc1')">橘橙</div>
+                            <div class="theme-preset" style="background: #945833; color: white;" onclick="applyTheme('#945833')">淡咖啡</div>
+                            <div class="theme-preset" style="background: #f1ca17; color: black;" onclick="applyTheme('#f1ca17')">柚黄</div>
+                            <div class="theme-preset" style="background: #2c9678; color: white;" onclick="applyTheme('#2c9678')">青矾绿</div>
+                            <div class="theme-preset" style="background: #2983bb; color: white;" onclick="applyTheme('#2983bb')">潮蓝</div>
+                            <div class="theme-preset" style="background: #1772b4; color: white;" onclick="applyTheme('#1772b4')">群青</div>
+                            <div class="theme-preset" style="background: #f1908c; color: black;" onclick="applyTheme('#f1908c')">榴子红</div>
+                            <div class="theme-preset" style="background: #3498db; color: white;" onclick="applyTheme('#3498db')">默认蓝</div>
+                            <div class="theme-preset" style="background: #2ecc71; color: white;" onclick="applyTheme('#2ecc71')">翠绿</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group opacity-slider-container">
+                        <label>作业卡片透明度: <span id="opacityValue">90%</span></label>
+                        <input type="range" id="cardOpacitySlider" class="opacity-slider" 
+                               min="60" max="100" value="90" oninput="updateCardOpacity(this.value)">
+                        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666;">
+                            <span>60%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>背景图片（自动适应手机屏幕）</label>
+                        <input type="file" id="bgImageUpload" class="form-control" 
+                               accept="image/*" onchange="handleBackgroundImageUpload(event)">
+                        <div id="bgPreview" class="background-preview" style="background-image: none; display: flex; align-items: center; justify-content: center; color: #666;">
+                            背景图片预览
+                        </div>
+                        <button type="button" class="secondary-btn btn-sm" onclick="resetBackground()" 
+                                style="margin-top: 8px;">
+                            <i class="fas fa-times"></i> 清除背景
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn btn-sm" onclick="closeModal('themeSettingsModal')" style="flex: 1;">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        class HomeworkTrackerUserMode {
+            constructor() {
+                this.currentSubject = 'all';
+                this.subjects = [];
+                this.homeworks = [];
+                this.subjectFilterCollapsed = true;
+                
+                this.defaultSubjects = [
+                    { id: 1, name: '语文', color: '#3498db' },
+                    { id: 2, name: '数学', color: '#2ecc71' },
+                    { id: 3, name: '英语', color: '#e74c3c' },
+                    { id: 4, name: '物理', color: '#9b59b6' },
+                    { id: 5, name: '化学', color: '#f39c12' }
+                ];
+                
+                this.init();
+            }
+            
+            getDaysToNextSaturday() {
+                const now = luxon.DateTime.now();
+                const currentWeekday = now.weekday;
+                return currentWeekday <= 6 ? 6 - currentWeekday : 6 + (7 - currentWeekday);
+            }
+            
+            getDaysToNextSunday() {
+                const now = luxon.DateTime.now();
+                const currentWeekday = now.weekday;
+                return currentWeekday <= 7 ? 7 - currentWeekday : 7;
+            }
+            
+            getDaysToNextMonday() {
+                const now = luxon.DateTime.now();
+                const currentWeekday = now.weekday;
+                return currentWeekday <= 1 ? 8 - currentWeekday : 8 - currentWeekday;
+            }
+            
+            formatDeadlineDisplay(deadlineISO) {
+                const deadline = luxon.DateTime.fromISO(deadlineISO);
+                const now = luxon.DateTime.now();
+                
+                if (deadline < now) {
+                    return '<span class="overdue">已逾期</span>';
+                }
+                
+                const diff = deadline.diff(now, ['days', 'hours', 'minutes']);
+                
+                if (diff.days > 0) {
+                    return `剩余${diff.days}天${diff.hours}小时`;
+                } else if (diff.hours > 0) {
+                    return `剩余${diff.hours}小时${Math.floor(diff.minutes)}分钟`;
+                } else {
+                    return `剩余${Math.floor(diff.minutes)}分钟`;
+                }
+            }
+            
+            isOverdue(deadlineISO) {
+                if (!deadlineISO) return false;
+                const deadline = luxon.DateTime.fromISO(deadlineISO);
+                const now = luxon.DateTime.now();
+                return deadline < now;
+            }
+            
+            isUrgent(deadlineISO) {
+                if (!deadlineISO) return false;
+                const deadline = luxon.DateTime.fromISO(deadlineISO);
+                const now = luxon.DateTime.now();
+                const diff = deadline.diff(now, 'hours').hours;
+                return diff > 0 && diff <= 24;
+            }
+            
+            getDeadlineStatus(deadlineISO) {
+                if (this.isOverdue(deadlineISO)) return 'overdue';
+                if (this.isUrgent(deadlineISO)) return 'urgent';
+                return 'normal';
+            }
+            
+            getFormattedDateTime(deadlineISO) {
+                if (!deadlineISO) return '';
+                const deadline = luxon.DateTime.fromISO(deadlineISO);
+                return deadline.toFormat('yyyy-MM-dd HH:mm');
+            }
+            
+            getPresetNameFromDeadline(deadlineISO) {
+                if (!deadlineISO) return '自定义时间';
+                
+                const presetDeadlines = {
+                    'today_noon': { name: '今天中午(12:00)', hour: 12, minute: 0, daysOffset: 0 },
+                    'today_evening': { name: '今天晚上(20:00)', hour: 20, minute: 0, daysOffset: 0 },
+                    'tomorrow_morning': { name: '明天早上(8:00)', hour: 8, minute: 0, daysOffset: 1 },
+                    'tomorrow_evening': { name: '明天晚上(20:00)', hour: 20, minute: 0, daysOffset: 1 },
+                    'day_after_tomorrow': { name: '后天(20:00)', hour: 20, minute: 0, daysOffset: 2 },
+                    'weekend_morning': { name: '周六早上(10:00)', hour: 10, minute: 0, daysOffset: this.getDaysToNextSaturday() },
+                    'weekend_evening': { name: '周天晚上(20:00)', hour: 20, minute: 0, daysOffset: this.getDaysToNextSunday() },
+                    'next_monday': { name: '下周一(20:00)', hour: 20, minute: 0, daysOffset: this.getDaysToNextMonday() }
+                };
+                
+                const deadline = luxon.DateTime.fromISO(deadlineISO);
+                const now = luxon.DateTime.now();
+                
+                for (const [presetId, preset] of Object.entries(presetDeadlines)) {
+                    const presetDeadline = now.plus({ days: preset.daysOffset })
+                        .set({ hour: preset.hour, minute: preset.minute, second: 0, millisecond: 0 });
+                    
+                    if (Math.abs(deadline.diff(presetDeadline, 'minutes').minutes) < 1) {
+                        return preset.name;
+                    }
+                }
+                
+                return '自定义时间';
+            }
+            
+            init() {
+                this.loadData();
+                this.initEventListeners();
+                this.renderSubjects();
+                this.renderHomeworkList();
+                this.loadThemeSettings();
+                this.startDeadlineTimer();
+            }
+            
+            loadData() {
+                const subjectsData = localStorage.getItem('homeworkTracker_subjects');
+                this.subjects = subjectsData ? JSON.parse(subjectsData) : this.defaultSubjects;
+                
+                const homeworksData = localStorage.getItem('homeworkTracker_homeworks');
+                this.homeworks = homeworksData ? JSON.parse(homeworksData) : [];
+                
+                const demoHomeworks = [
+                    {
+                        id: 'demo1',
+                        title: '数学练习册第25-30页',
+                        content: '完成数学练习册第25-30页的所有题目，包括选择题、填空题和解答题。注意书写规范。',
+                        subjectId: 2,
+                        deadlineISO: luxon.DateTime.now().plus({ days: 2 }).set({ hour: 20, minute: 0 }).toISO(),
+                        presetDeadlineName: '后天(20:00)',
+                        images: [],
+                        createdAt: luxon.DateTime.now().minus({ days: 1 }).toISO(),
+                        updatedAt: luxon.DateTime.now().minus({ days: 1 }).toISO()
+                    },
+                    {
+                        id: 'demo2',
+                        title: '语文课文背诵',
+                        content: '背诵《岳阳楼记》全文，下周抽查。要求流利背诵，注意停顿和语气。',
+                        subjectId: 1,
+                        deadlineISO: luxon.DateTime.now().plus({ hours: 4 }).toISO(),
+                        presetDeadlineName: '今天晚上(20:00)',
+                        images: [],
+                        createdAt: luxon.DateTime.now().minus({ days: 2 }).toISO(),
+                        updatedAt: luxon.DateTime.now().minus({ days: 2 }).toISO()
+                    },
+                    {
+                        id: 'demo3',
+                        title: '英语单词测试',
+                        content: '复习Unit 1-3的所有单词，下周一进行测试。包括拼写、发音和中文意思。',
+                        subjectId: 3,
+                        deadlineISO: luxon.DateTime.now().plus({ days: 7 }).set({ hour: 8, minute: 0 }).toISO(),
+                        presetDeadlineName: '下周一(20:00)',
+                        images: [],
+                        createdAt: luxon.DateTime.now().minus({ days: 3 }).toISO(),
+                        updatedAt: luxon.DateTime.now().minus({ days: 3 }).toISO()
+                    }
+                ];
+                
+                if (this.homeworks.length === 0) {
+                    this.homeworks = demoHomeworks;
+                }
+            }
+            
+            loadThemeSettings() {
+                const themeSettings = localStorage.getItem('homeworkTracker_themeSettings');
+                if (themeSettings) {
+                    const parsedSettings = JSON.parse(themeSettings);
+                    
+                    if (parsedSettings.themeColor) {
+                        this.applyThemeColor(parsedSettings.themeColor);
+                        document.getElementById('themeColor').value = parsedSettings.themeColor;
+                        document.getElementById('themeColorPreview').style.backgroundColor = parsedSettings.themeColor;
+                    }
+                    
+                    if (parsedSettings.cardOpacity) {
+                        this.updateCardOpacity(parsedSettings.cardOpacity);
+                        document.getElementById('cardOpacitySlider').value = parsedSettings.cardOpacity;
+                        document.getElementById('opacityValue').textContent = `${parsedSettings.cardOpacity}%`;
+                    } else {
+                        this.updateCardOpacity(90);
+                        document.getElementById('cardOpacitySlider').value = 90;
+                        document.getElementById('opacityValue').textContent = '90%';
+                    }
+                    
+                    if (parsedSettings.backgroundImage) {
+                        document.body.style.backgroundImage = `url('${parsedSettings.backgroundImage}')`;
+                        document.getElementById('bgPreview').style.backgroundImage = `url('${parsedSettings.backgroundImage}')`;
+                        document.getElementById('bgPreview').textContent = '';
+                    }
+                } else {
+                    this.updateCardOpacity(90);
+                    document.getElementById('cardOpacitySlider').value = 90;
+                    document.getElementById('opacityValue').textContent = '90%';
+                }
+                
+                const filterState = localStorage.getItem('homeworkTracker_filterCollapsed');
+                this.subjectFilterCollapsed = filterState !== 'false';
+                this.updateSubjectFilterUI();
+            }
+            
+            saveThemeSettings() {
+                const themeSettings = {
+                    themeColor: document.getElementById('themeColor').value,
+                    cardOpacity: document.getElementById('cardOpacitySlider').value,
+                    backgroundImage: document.body.style.backgroundImage.replace('url("', '').replace('")', '')
+                };
+                localStorage.setItem('homeworkTracker_themeSettings', JSON.stringify(themeSettings));
+            }
+            
+            initEventListeners() {
+                document.getElementById('themeColor').addEventListener('change', (e) => {
+                    this.applyThemeColor(e.target.value);
+                    this.saveThemeSettings();
+                });
+            }
+            
+            toggleSubjectFilter() {
+                this.subjectFilterCollapsed = !this.subjectFilterCollapsed;
+                this.updateSubjectFilterUI();
+                localStorage.setItem('homeworkTracker_filterCollapsed', this.subjectFilterCollapsed);
+            }
+            
+            updateSubjectFilterUI() {
+                const toggle = document.getElementById('subjectFilterToggle');
+                const container = document.getElementById('subjectListContainer');
+                
+                if (this.subjectFilterCollapsed) {
+                    toggle.classList.add('collapsed');
+                    container.classList.remove('expanded');
+                } else {
+                    toggle.classList.remove('collapsed');
+                    container.classList.add('expanded');
+                }
+            }
+            
+            applyThemeColor(color) {
+                document.documentElement.style.setProperty('--primary-color', color);
+                document.getElementById('themeColorPreview').style.backgroundColor = color;
+            }
+            
+            updateCardOpacity(value) {
+                const opacity = value / 100;
+                document.documentElement.style.setProperty('--card-opacity', opacity);
+                document.getElementById('opacityValue').textContent = `${value}%`;
+                this.saveThemeSettings();
+            }
+            
+            startDeadlineTimer() {
+                setInterval(() => {
+                    this.renderHomeworkList();
+                }, 60000);
+            }
+            
+            renderSubjects() {
+                const subjectList = document.getElementById('subjectList');
+                subjectList.innerHTML = '';
+                
+                const allItem = document.createElement('li');
+                allItem.className = `subject-item ${this.currentSubject === 'all' ? 'active' : ''}`;
+                allItem.innerHTML = '<i class="fas fa-list"></i> 所有作业';
+                allItem.onclick = () => this.filterBySubject('all');
+                subjectList.appendChild(allItem);
+                
+                this.subjects.forEach(subject => {
+                    const subjectItem = document.createElement('li');
+                    subjectItem.className = `subject-item ${this.currentSubject === subject.id ? 'active' : ''}`;
+                    subjectItem.innerHTML = `
+                        <i class="fas fa-book" style="color: ${subject.color}"></i> ${subject.name}
+                    `;
+                    subjectItem.onclick = () => this.filterBySubject(subject.id);
+                    subjectList.appendChild(subjectItem);
+                });
+            }
+            
+            renderHomeworkList() {
+                const homeworkList = document.getElementById('homeworkList');
+                const currentSubjectEl = document.getElementById('currentSubject');
+                
+                let filteredHomeworks = this.homeworks;
+                if (this.currentSubject !== 'all') {
+                    filteredHomeworks = this.homeworks.filter(hw => hw.subjectId === this.currentSubject);
+                    const subject = this.subjects.find(s => s.id === this.currentSubject);
+                    currentSubjectEl.textContent = subject ? `${subject.name} 作业` : '所有作业';
+                } else {
+                    currentSubjectEl.textContent = '所有作业';
+                }
+                
+                filteredHomeworks.sort((a, b) => {
+                    const deadlineA = a.deadlineISO ? luxon.DateTime.fromISO(a.deadlineISO) : null;
+                    const deadlineB = b.deadlineISO ? luxon.DateTime.fromISO(b.deadlineISO) : null;
+                    
+                    if (!deadlineA && !deadlineB) return 0;
+                    if (!deadlineA) return 1;
+                    if (!deadlineB) return -1;
+                    
+                    return deadlineA.toMillis() - deadlineB.toMillis();
+                });
+                
+                if (filteredHomeworks.length === 0) {
+                    homeworkList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h3>暂无作业</h3>
+                            <p>等待老师布置作业</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                homeworkList.innerHTML = '';
+                filteredHomeworks.forEach(homework => {
+                    const subject = this.subjects.find(s => s.id === homework.subjectId);
+                    const homeworkCard = this.createHomeworkCard(homework, subject);
+                    homeworkList.appendChild(homeworkCard);
+                });
+            }
+            
+            createHomeworkCard(homework, subject) {
+                const card = document.createElement('div');
+                card.className = 'homework-card';
+                card.dataset.id = homework.id;
+                
+                const subjectColor = subject ? subject.color : '#3498db';
+                const deadlineStatus = this.getDeadlineStatus(homework.deadlineISO);
+                const deadlineClass = deadlineStatus === 'overdue' ? 'overdue' : deadlineStatus === 'urgent' ? 'urgent' : '';
+                
+                if (deadlineStatus === 'overdue') {
+                    card.classList.add('overdue');
+                } else if (deadlineStatus === 'urgent') {
+                    card.classList.add('urgent');
+                }
+                
+                const displayName = homework.presetDeadlineName || this.getPresetNameFromDeadline(homework.deadlineISO);
+                const formattedTime = this.getFormattedDateTime(homework.deadlineISO);
+                const timeRemaining = this.formatDeadlineDisplay(homework.deadlineISO);
+                
+                const createdAt = homework.createdAt ? luxon.DateTime.fromISO(homework.createdAt).toFormat('yyyy-MM-dd') : '';
+                
+                card.innerHTML = `
+                    <div class="homework-header">
+                        <div>
+                            <span class="subject-badge" style="background-color: ${subjectColor}; color: white;">
+                                ${subject ? subject.name : '未知学科'}
+                            </span>
+                            <h3 style="margin-top: 5px; font-size: 1.1rem;">${this.escapeHtml(homework.title)}</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="homework-content">
+                        ${homework.content}
+                        ${homework.images && homework.images.length > 0 ? 
+                          homework.images.map(img => `
+                            <div style="margin: 10px 0;">
+                                <img src="${img}" style="max-width: 100%; border-radius: 8px;">
+                            </div>
+                          `).join('') : ''}
+                    </div>
+                    
+                    <div class="deadline ${deadlineClass}">
+                        <i class="fas fa-clock"></i>
+                        <span>${displayName} (${formattedTime})</span>
+                        <span class="time-remaining">${timeRemaining}</span>
+                    </div>
+                    
+                    ${createdAt ? `<div style="font-size: 12px; color: #999; margin-top: 8px;">
+                        <i class="far fa-calendar"></i> 布置时间: ${createdAt}
+                    </div>` : ''}
+                `;
+                
+                return card;
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            filterBySubject(subjectId) {
+                this.currentSubject = subjectId;
+                
+                document.querySelectorAll('.subject-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.target.classList.add('active');
+                
+                this.renderHomeworkList();
+            }
+            
+            handleBackgroundImageUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const imgData = e.target.result;
+                    document.body.style.backgroundImage = `url('${imgData}')`;
+                    document.body.style.backgroundSize = 'cover';
+                    document.body.style.backgroundPosition = 'center';
+                    document.body.style.backgroundRepeat = 'no-repeat';
+                    document.body.style.backgroundAttachment = 'fixed';
+                    
+                    document.getElementById('bgPreview').style.backgroundImage = `url('${imgData}')`;
+                    document.getElementById('bgPreview').textContent = '';
+                    
+                    this.saveThemeSettings();
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            resetBackground() {
+                document.body.style.backgroundImage = '';
+                document.getElementById('bgPreview').style.backgroundImage = '';
+                document.getElementById('bgPreview').textContent = '背景图片预览';
+                this.saveThemeSettings();
+            }
+            
+            showModal(modalId) {
+                document.getElementById(modalId).style.display = 'block';
+            }
+            
+            closeModal(modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+        }
+        
+        function showThemeSettingsModal() {
+            homeworkTracker.showModal('themeSettingsModal');
+        }
+        
+        function toggleSubjectFilter() {
+            homeworkTracker.toggleSubjectFilter();
+        }
+        
+        function closeModal(modalId) {
+            homeworkTracker.closeModal(modalId);
+        }
+        
+        function applyTheme(color) {
+            homeworkTracker.applyThemeColor(color);
+            document.getElementById('themeColor').value = color;
+            document.getElementById('themeColorPreview').style.backgroundColor = color;
+            homeworkTracker.saveThemeSettings();
+        }
+        
+        function changeThemeColor(color) {
+            homeworkTracker.applyThemeColor(color);
+            homeworkTracker.saveThemeSettings();
+        }
+        
+        function updateCardOpacity(value) {
+            homeworkTracker.updateCardOpacity(value);
+        }
+        
+        function handleBackgroundImageUpload(event) {
+            homeworkTracker.handleBackgroundImageUpload(event);
+        }
+        
+        function resetBackground() {
+            homeworkTracker.resetBackground();
+        }
+        
+        let homeworkTracker = new HomeworkTrackerUserMode();
+        window.homeworkTracker = homeworkTracker;
+        
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>
